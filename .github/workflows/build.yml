@@ -1,4 +1,4 @@
-name: Build Aurora TV v9 APK
+name: Build Aurora TV v10 APK
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Unpack ZIP
-        run: unzip -oq aurora-tv-v9.zip -d project
+        run: unzip -oq aurora-tv-v10.zip -d project
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -35,12 +35,12 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AuroraTV-v9-debug-apk
+          name: AuroraTV-v10-debug-apk
           path: project/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publish Release for OTA
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v9
-          name: Aurora TV v9
+          tag_name: v10
+          name: Aurora TV v10
           files: project/app/build/outputs/apk/debug/app-debug.apk
