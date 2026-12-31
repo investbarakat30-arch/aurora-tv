@@ -23,18 +23,44 @@ jobs:
         with:
           gradle-version: '8.5'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Unpack ZIP if needed & Build Debug APK
+        run: |
+          set -e
+          ZIP_FILE=$(find . -maxdepth 2 -name "aurora-tv-v12.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            ZIP_FILE=$(ls -t aurora-tv*.zip 2>/dev/null | head -n 1 || true)
+          fi
+
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Found archive: $ZIP_FILE"
+            rm -rf /tmp/aurora_build
+            mkdir -p /tmp/aurora_build
+            unzip -o "$ZIP_FILE" -d /tmp/aurora_build
+            PROJ_DIR=$(find /tmp/aurora_build -maxdepth 3 -name "settings.gradle" -exec dirname {} \; | head -n 1)
+          else
+            PROJ_DIR=$(find . -maxdepth 3 -name "settings.gradle" -exec dirname {} \; | head -n 1)
+          fi
+
+          if [ -z "$PROJ_DIR" ]; then
+            echo "ERROR: Neither aurora-tv*.zip nor settings.gradle found!"
+            ls -la
+            exit 1
+          fi
+
+          echo "Building from: $PROJ_DIR"
+          cd "$PROJ_DIR"
+          gradle assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/app-debug.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: AuroraTV-v12-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app-debug.apk
 
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v12
           name: Aurora TV v12
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: app-debug.apk
