@@ -1,8 +1,8 @@
-name: Build Aurora TV v10 APK
+name: Build Aurora TV v12 APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -14,33 +14,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack ZIP
-        run: unzip -oq aurora-tv-v10.zip -d project
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
 
       - name: Build Debug APK
-        working-directory: project
         run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AuroraTV-v10-debug-apk
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          name: AuroraTV-v12-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Publish Release for OTA
+      - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v10
-          name: Aurora TV v10
-          files: project/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: v12
+          name: Aurora TV v12
+          files: app/build/outputs/apk/debug/app-debug.apk
